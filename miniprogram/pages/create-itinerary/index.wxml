@@ -117,7 +117,7 @@
     <view class="footer-inner">
       <view class="btn-primary {{loading ? 'btn--disabled' : ''}}" bindtap="onAIPlan">
         <image class="btn-icon" src="https://travel18.oss-cn-hangzhou.aliyuncs.com/assets/images/icon-target.svg" mode="aspectFit" />
-        <text class="btn-primary-text">AI 智能规划</text>
+        <text class="btn-primary-text">替我规划</text>
       </view>
       <view wx:if="{{blindMode === '1'}}" class="btn-secondary" bindtap="onManualPlan">
         <text class="btn-secondary-text">自主规划</text>
