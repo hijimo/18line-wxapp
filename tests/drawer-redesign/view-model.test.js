@@ -6,6 +6,40 @@ const ts = require('typescript');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '../../miniprogram/components');
+const utilsRoot = path.resolve(__dirname, '../../miniprogram/utils');
+
+/**
+ * 加载「纯函数」工具模块的真实实现（不桩替）。
+ *
+ * 抽屉的 view-model 依赖 utils/attraction-format 做单位/字典文案格式化。
+ * 这里刻意**不用桩**：桩掉就等于把本次要验证的格式化逻辑从测试里摘出去，
+ * 测试会通过但缺陷照旧。该模块无任何 import、不碰 wx API，可以安全地在
+ * 独立 sandbox 里编译执行后把 module.exports 交回调用方。
+ */
+function loadPureUtil(name) {
+  const filePath = path.join(utilsRoot, `${name}.ts`);
+  const source = fs.readFileSync(filePath, 'utf8');
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2019,
+    },
+  }).outputText;
+  // ⚠️ `exports` 必须与 `module.exports` 指向同一个对象：
+  //    tsc 的 CommonJS 输出是 `exports.formatXxx = formatXxx`（写 exports），
+  //    两者分离会让返回的 module.exports 是空对象，报 "is not a function"。
+  const moduleObject = { exports: {} };
+  const sandbox = {
+    module: moduleObject,
+    exports: moduleObject.exports,
+    require(request) {
+      throw new Error(`Unexpected require in utils/${name}: ${request}`);
+    },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(compiled, sandbox, { filename: filePath });
+  return moduleObject.exports;
+}
 
 function loadViewModelFactory(drawer, factoryName) {
   const filePath = path.join(root, drawer, `${drawer}.ts`);
@@ -26,6 +60,9 @@ function loadViewModelFactory(drawer, factoryName) {
     require(request) {
       if (request.endsWith('/utils/image-preview')) {
         return { previewImageList() {} };
+      }
+      if (request.endsWith('/utils/attraction-format')) {
+        return loadPureUtil('attraction-format');
       }
       throw new Error(`Unexpected require: ${request}`);
     },

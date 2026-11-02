@@ -15,6 +15,12 @@ import {
   forceUnlockAttraction,
 } from '../../services/itinerary';
 import { pushPendingUnlock, startNetworkWatcher } from '../../utils/blind-unlock-queue';
+// 游玩时长/经典指数/休闲指数的单位与字典文案：与达人路线详情页、景点抽屉共用同一份实现
+import {
+  formatClassicRating,
+  formatLeisureRating,
+  formatVisitDuration,
+} from '../../utils/attraction-format';
 // 只借 getPlatform 这一个纯函数（读 wx.getSystemInfoSync().platform 并兜 'unknown'），
 // 不引入任何支付逻辑：鼓励下单仍然只走 components/reward-panel
 import { getPlatform } from '../../utils/virtual-payment';
@@ -196,39 +202,6 @@ const ATTRACTION_DETAIL_FIELDS: Array<keyof TravelAttraction> = [
 
 function hasMeaningfulValue(value: unknown) {
   return value !== undefined && value !== null && value !== '';
-}
-
-function formatVisitDuration(value: unknown) {
-  if (!hasMeaningfulValue(value)) return '';
-  const text = String(value).trim();
-  if (!text) return '';
-  if (/[时分天]/.test(text)) return text;
-  if (/^\d+(\.\d+)?$/.test(text)) return `${text}小时`;
-  if (/^\d+(\.\d+)?\s*[-~～—–至到]\s*\d+(\.\d+)?$/.test(text)) {
-    return `${text.replace(/\s*([-~～—–至到])\s*/g, '$1')}小时`;
-  }
-  return text;
-}
-
-function formatClassicRating(value: unknown) {
-  if (!hasMeaningfulValue(value)) return '';
-  const text = String(value).trim();
-  if (!text) return '';
-  return /星$/.test(text) ? text : `${text}星`;
-}
-
-function formatLeisureRating(value: unknown) {
-  if (!hasMeaningfulValue(value)) return '';
-  const text = String(value).trim();
-  const normalized = Number(text);
-  const map: Record<string, string> = {
-    '0.6': '轻松',
-    '0.8': '休闲',
-    '1': '中等强度',
-    '1.5': '高等强度',
-    '2': '暴虐强度',
-  };
-  return Number.isFinite(normalized) ? map[String(normalized)] || text : text;
 }
 
 function mergeMissingAttractionDetails<T extends Record<string, any>>(

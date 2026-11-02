@@ -3,6 +3,11 @@ import {
   getExpertRouteDetail,
   toggleExpertRouteFavorite,
 } from '../../services/expert-route';
+import {
+  formatClassicRating,
+  formatLeisureRating,
+  formatVisitDuration,
+} from '../../utils/attraction-format';
 import { ensureLogin } from '../../utils/ensure-login';
 import { buildExpertMetaText, HEART_ICONS } from '../../utils/expert-route-view';
 import type {
@@ -96,9 +101,10 @@ function sanitizeDetailForView(detail: ExpertRouteDetail): ExpertRouteDetail {
  *      stationLabel      → 卡片徽标「第N站」（服务端算好，前端不重算）
  *      attractionBlurb   → fuzzyDescription（一句话吊胃口）
  *      indoorOutdoor     → categoryHint（室内/室外）
- *      visitDuration     → durationHint（建议游玩时长）
+ *      visitDuration     → durationHint（建议游玩时长，经 formatVisitDuration 补「小时」）
  *      attractionNotes   → prepHint（出行准备提示）
- *      classicRating / leisureRating → 两个指数
+ *      classicRating / leisureRating → 两个指数（同时给出 *RatingText：经典补「星」、
+ *                                     休闲按 travel_leisure 字典转文案，理由见 utils/attraction-format）
  *      expertIntro       → 达人点评正文
  *    **不传任何坐标**：locked 态后端一个坐标都不下发（下发等于给爬虫近似位置库），
  *    所以这里既不渲染坐标、也不画模糊圈、更不写「坐标缺失」兜底文案。
@@ -123,9 +129,13 @@ function toAttractionCardItem(
       // 在映射侧兜住——indoorOutdoor 缺失时把 attractionNotes 顶到第一个槽位。
       categoryHint: indoorOutdoor || notes,
       prepHint: indoorOutdoor ? notes : '',
-      durationHint: trimOrEmpty(item.visitDuration),
+      durationHint: formatVisitDuration(item.visitDuration),
+      // 裸值与文案**都要传**：attraction-card 优先渲染 *RatingText，
+      // 而 attraction-intro-drawer 消费的是裸 classicRating / leisureRating。
       classicRating: trimOrEmpty(item.classicRating),
+      classicRatingText: formatClassicRating(item.classicRating),
       leisureRating: trimOrEmpty(item.leisureRating),
+      leisureRatingText: formatLeisureRating(item.leisureRating),
       expertIntro: trimOrEmpty(item.expertIntro),
     };
   }
@@ -139,8 +149,10 @@ function toAttractionCardItem(
     attractionBlurb: item.attractionBlurb || '',
     attractionDescription: item.attractionDescription || '',
     classicRating: item.classicRating || '',
+    classicRatingText: formatClassicRating(item.classicRating),
     leisureRating: item.leisureRating || '',
-    visitDuration: item.visitDuration || '',
+    leisureRatingText: formatLeisureRating(item.leisureRating),
+    visitDuration: formatVisitDuration(item.visitDuration),
     openTime: item.openTime || '',
     ticketPriceA: item.ticketPriceA || '',
     ticketPriceC: item.ticketPriceC || '',

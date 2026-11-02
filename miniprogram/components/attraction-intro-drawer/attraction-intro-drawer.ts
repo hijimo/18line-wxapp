@@ -1,4 +1,8 @@
 import { previewImageList } from '../../utils/image-preview';
+import {
+  formatLeisureRating,
+  formatVisitDuration,
+} from '../../utils/attraction-format';
 
 const ATTRACTION_INTRO_LOCATION_ICON =
   'data:image/svg+xml,' +
@@ -134,20 +138,6 @@ function normalizeAttractionIntroText(value?: string | number) {
   return String(value).trim();
 }
 
-function formatLeisureRating(value?: string | number) {
-  const text = normalizeAttractionIntroText(value);
-  if (!text) return '';
-  const normalized = Number(text);
-  const map: Record<string, string> = {
-    '0.6': '轻松',
-    '0.8': '休闲',
-    '1': '中等强度',
-    '1.5': '高等强度',
-    '2': '暴虐强度',
-  };
-  return Number.isFinite(normalized) ? map[String(normalized)] || text : text;
-}
-
 const BAD_FACTORS_LABEL: Record<string, string> = {
   '0': '高温',
   '1': '暴雨',
@@ -269,7 +259,9 @@ function createAttractionIntroViewModel(
       value: leisureRating,
     });
   }
-  const visitDuration = normalizeAttractionIntroText(source.visitDuration);
+  // 走公共格式化补「小时」：调用方（行程页 / 达人路线页）通常已格式化过，
+  // formatVisitDuration 幂等，这里再套一层是为了让抽屉不依赖调用方记得格式化。
+  const visitDuration = formatVisitDuration(source.visitDuration);
   if (visitDuration) {
     featureTags.push({
       key: 'duration',
