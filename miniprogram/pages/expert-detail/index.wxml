@@ -122,6 +122,9 @@
 
     <!-- 底部固定操作栏：glass 表面，符合设计系统的 floating action 规范 -->
     <view class="erd__actionbar">
+      <view class="erd__action erd__action--secondary" bindtap="onPosterTap" hover-class="erd__action--hover">
+        <text class="erd__action-text erd__action-text--secondary">分享海报</text>
+      </view>
       <view
         class="erd__action erd__action--primary {{creating ? 'erd__action--disabled' : ''}}"
         bindtap="onCreateTap"
@@ -146,6 +149,18 @@
       data="{{attractionIntroData}}"
       source="schedule"
       bind:close="onAttractionIntroClose"
+    />
+
+    <expert-poster
+      show="{{posterShow}}"
+      route-id="{{routeId}}"
+      route-title="{{routeTitle}}"
+      cover-url="{{coverUrl}}"
+      region-name="{{regionName}}"
+      meta-text="{{metaText}}"
+      author-nickname="{{authorNickname}}"
+      author-avatar="{{authorAvatar}}"
+      bind:close="onPosterClose"
     />
   </block>
 </view>

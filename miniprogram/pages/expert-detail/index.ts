@@ -221,10 +221,13 @@ Page({
     loadError: '',
     showAttractionIntro: false,
     attractionIntroData: null as Record<string, any> | null,
+    posterShow: false,
   },
 
   onLoad(query: any) {
-    const routeId = Number(query?.routeId || 0);
+    // 扫分享海报上的小程序码进入时只有 scene（= routeId，见后端 W7）
+    const scene = query?.scene ? decodeURIComponent(query.scene) : '';
+    const routeId = Number(query?.routeId || scene || 0);
     if (!routeId) {
       this.setData({ loading: false, loadError: '路线参数缺失' });
       return;
@@ -346,6 +349,16 @@ Page({
 
   onAttractionIntroClose() {
     this.setData({ showAttractionIntro: false, attractionIntroData: null });
+  },
+
+  /** 分享海报：匿名也可生成，不要求登录 */
+  onPosterTap() {
+    if (!this.data.routeId) return;
+    this.setData({ posterShow: true });
+  },
+
+  onPosterClose() {
+    this.setData({ posterShow: false });
   },
 
   async onCreateTap() {

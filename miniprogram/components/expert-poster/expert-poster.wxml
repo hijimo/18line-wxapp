@@ -1,0 +1,48 @@
+<!-- 出图用 canvas：放在屏幕外，只负责绘制与导出 -->
+<canvas
+  type="2d"
+  id="expertPosterCanvas"
+  class="poster-canvas"
+/>
+
+<base-drawer
+  show="{{show}}"
+  height="auto"
+  panel-radius="48rpx 48rpx 0 0"
+  panel-background="#f9faf4"
+  handle-background="rgba(194, 200, 192, 0.3)"
+  bind:close="onClose"
+>
+  <view class="poster">
+    <text class="poster__title">分享海报</text>
+
+    <view class="poster__preview">
+      <image
+        wx:if="{{posterPath}}"
+        class="poster__image"
+        src="{{posterPath}}"
+        mode="aspectFit"
+        bindtap="onPreview"
+      />
+      <view wx:elif="{{generating}}" class="poster__state">
+        <text class="poster__state-text">正在生成海报…</text>
+      </view>
+      <view wx:else class="poster__state">
+        <text class="poster__state-text">{{errorText || '海报生成失败'}}</text>
+        <view class="poster__retry" bindtap="onRetry" hover-class="poster__retry--hover">
+          <text class="poster__retry-text">重新生成</text>
+        </view>
+      </view>
+    </view>
+
+    <text class="poster__hint">保存后可分享到朋友圈</text>
+
+    <view
+      class="poster__save {{posterPath && !saving ? '' : 'poster__save--disabled'}}"
+      bindtap="onSave"
+      hover-class="{{posterPath && !saving ? 'poster__save--hover' : ''}}"
+    >
+      <text class="poster__save-text">{{saving ? '正在保存…' : '保存到相册'}}</text>
+    </view>
+  </view>
+</base-drawer>

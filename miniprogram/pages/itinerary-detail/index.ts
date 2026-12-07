@@ -127,6 +127,9 @@ function getLatitudeOffsetForMapFocus(latitude: number, scale: number) {
   return degreesPerPixel * drawerWindowHeight * MAP_FOCUS_SCREEN_OFFSET_RATIO;
 }
 
+/** 最后一天鼓励提醒已弹过的行程：{ [itineraryId]: 提醒时间戳 } */
+const EXPERT_REWARD_REMIND_KEY = 'expertRewardLastDayReminded';
+
 function parseLocalDate(value?: string) {
   if (!value) return null;
 
@@ -531,6 +534,9 @@ Page({
   // 当前屏幕上正在显示的餐饮（模块级状态是跨页面实例的，这里挂实例上）
   visibleDining: [] as TravelDining[],
 
+  /** 本页实例内是否已弹过最后一天鼓励提醒（loadItinerary 可能被多次调用） */
+  expertRewardReminding: false,
+
   onUnload() {
     if (diningRegionTimer) {
       clearTimeout(diningRegionTimer);
@@ -611,6 +617,7 @@ Page({
       this.setData({
         expertReward: entry && entry.available === true ? entry : null,
       });
+      this.maybeRemindExpertReward();
     } catch (err) {
       // 探测失败不打扰行程主流程；utils/request 已统一 toast，这里只收敛状态
       console.warn('达人鼓励入口探测失败，按不可用渲染:', err);
@@ -625,6 +632,53 @@ Page({
 
   onCloseExpertReward() {
     this.setData({ expertRewardShow: false });
+  },
+
+  /**
+   * 行程最后一天的鼓励提醒（设计稿：Stitch「旅程最后一天鼓励弹窗」）。
+   *
+   * 行程与 W6 探测并行加载，两边完成后都会调一次，条件齐了才弹：
+   * 有可用鼓励入口 + 有出行日期 + 今天正好是最后一天。
+   * 每个行程只提醒一次（无论用户选哪个按钮），避免每次进页面都打扰。
+   */
+  maybeRemindExpertReward() {
+    const { expertReward, itinerary, itineraryId, isTemplate } = this.data;
+    if (isTemplate || !expertReward || !itinerary || this.expertRewardReminding) return;
+
+    const start = parseLocalDate(itinerary.startDate);
+    const days = Number(itinerary.days || 0);
+    if (!start || days <= 0) return;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayNumber = Math.round((today.getTime() - start.getTime()) / 86400000) + 1;
+    if (dayNumber !== days) return;
+
+    let reminded: Record<string, number> = {};
+    try {
+      reminded = wx.getStorageSync(EXPERT_REWARD_REMIND_KEY) || {};
+    } catch (e) {
+      // 读失败按未提醒处理
+    }
+    if (reminded[String(itineraryId)]) return;
+
+    this.expertRewardReminding = true;
+    try {
+      wx.setStorageSync(EXPERT_REWARD_REMIND_KEY, { ...reminded, [String(itineraryId)]: Date.now() });
+    } catch (e) {
+      // 写失败最多导致下次再提醒一次，不影响主流程
+    }
+
+    const author = expertReward.authorNickname || '达人';
+    wx.showModal({
+      title: '旅程最后一天啦',
+      content: `这条行程来自达人「${author}」的路线，如果你对行程安排满意，可以给达人一点鼓励。`,
+      cancelText: '下次再说',
+      confirmText: '去鼓励',
+      confirmColor: '#163422',
+      success: (res) => {
+        if (res.confirm) this.onOpenExpertReward();
+      },
+    });
   },
 
   async loadTemplateDetail() {
@@ -784,6 +838,7 @@ Page({
       });
 
       this.updateMapData(currentDayData);
+      this.maybeRemindExpertReward();
 
       // 目的地餐饮池一次性异步拉取，之后地图上只做本地裁剪，不再请求网络
       this.loadRegionDining();

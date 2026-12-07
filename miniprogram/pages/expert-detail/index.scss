@@ -369,6 +369,11 @@ page {
       background: linear-gradient(135deg, #163422 0%, #2d4b37 100%);
     }
 
+    &--secondary {
+      padding: 0 36rpx;
+      background: #f9faf4;
+    }
+
     &--hover {
       opacity: 0.88;
     }
@@ -387,5 +392,9 @@ page {
     font-weight: 600;
     color: #f9faf4;
     letter-spacing: 0.02em;
+
+    &--secondary {
+      color: #163422;
+    }
   }
 }

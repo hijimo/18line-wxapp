@@ -1,0 +1,101 @@
+// 逻辑尺寸与 expert-poster.ts 的 POSTER_WIDTH / POSTER_HEIGHT 一致
+.poster-canvas {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 600px;
+  height: 1000px;
+}
+
+.poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8rpx 48rpx calc(32rpx + env(safe-area-inset-bottom));
+
+  &__title {
+    font-size: 34rpx;
+    font-weight: 700;
+    color: #163422;
+    margin-bottom: 32rpx;
+  }
+
+  // 3:5 预览区
+  &__preview {
+    width: 420rpx;
+    height: 700rpx;
+    border-radius: 24rpx;
+    overflow: hidden;
+    background: #edeee8;
+    box-shadow: 0 16rpx 48rpx rgba(22, 52, 34, 0.12);
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__state {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24rpx;
+  }
+
+  &__state-text {
+    font-size: 26rpx;
+    color: #727972;
+  }
+
+  &__retry {
+    padding: 16rpx 40rpx;
+    border-radius: 24rpx;
+    background: #f9faf4;
+
+    &--hover {
+      opacity: 0.8;
+    }
+  }
+
+  &__retry-text {
+    font-size: 26rpx;
+    color: #163422;
+    font-weight: 600;
+  }
+
+  &__hint {
+    margin: 28rpx 0 32rpx;
+    font-size: 24rpx;
+    color: #727972;
+  }
+
+  &__save {
+    width: 100%;
+    height: 92rpx;
+    border-radius: 24rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #163422;
+
+    &--hover {
+      opacity: 0.88;
+    }
+
+    &--disabled {
+      background: #edeee8;
+
+      .poster__save-text {
+        color: #a2aaa0;
+      }
+    }
+  }
+
+  &__save-text {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #f9faf4;
+  }
+}

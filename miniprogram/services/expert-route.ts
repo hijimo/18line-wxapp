@@ -98,3 +98,11 @@ export const getExpertRewardEntry = (itineraryId: number, platform?: string) =>
     // 探测类接口：失败静默，页面按 available=false 渲染空即可，不打扰用户
     silent: true,
   });
+
+
+/**
+ * W7 达人路线小程序码（分享海报用，匿名可调）。
+ * 返回 OSS 图片地址；scene=routeId，扫码落地 pages/expert-detail/index。
+ */
+export const getExpertRouteWxacode = (routeId: number) =>
+  request<AjaxResult<{ url: string }>>(`/wx/expert-route/${routeId}/wxacode`);
