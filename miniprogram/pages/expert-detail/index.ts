@@ -398,4 +398,14 @@ Page({
       this.setData({ creating: false });
     }
   },
+
+  onShareAppMessage() {
+    const { routeId, routeTitle, coverUrl } = this.data;
+    return {
+      title: routeTitle || '达人路线',
+      path: `/pages/expert-detail/index?routeId=${routeId}`,
+      // 无封面时不传 imageUrl，微信默认截取当前页面
+      ...(coverUrl ? { imageUrl: coverUrl } : {}),
+    };
+  },
 });
