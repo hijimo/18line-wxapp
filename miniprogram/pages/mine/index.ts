@@ -1,6 +1,7 @@
 import { getUserInfo } from '../../services/auth';
 import { getItineraryList } from '../../services/itinerary';
-import { TOKEN_KEY } from '../../utils/request';
+import { TOKEN_KEY, getToken } from '../../utils/request';
+import { requireLogin } from '../../utils/ensure-login';
 
 // 与 journeys 页保持一致：按日期判断待开始/进行中
 function computePhase(startDate?: string, endDate?: string, days?: number) {
@@ -22,6 +23,7 @@ function computePhase(startDate?: string, endDate?: string, days?: number) {
 
 Page({
   data: {
+    isLoggedIn: false,
     userInfo: {
       avatarUrl: 'https://travel18.oss-cn-hangzhou.aliyuncs.com/assets/images/user-profile.png',
       nickname: '林舒逸',
@@ -43,8 +45,17 @@ Page({
   },
 
   onShow() {
+    // 未登录只展示访客态，不调用需登录的接口，由用户点击后自行选择登录（微信审核要求）
+    const isLoggedIn = !!getToken();
+    if (isLoggedIn !== this.data.isLoggedIn) this.setData({ isLoggedIn });
+    if (!isLoggedIn) return;
     this.loadUserInfo();
     this.loadJourneyCount();
+  },
+
+  onProfileTap() {
+    if (this.data.isLoggedIn) return;
+    wx.navigateTo({ url: '/pages/login/index' });
   },
 
   async loadJourneyCount() {
@@ -81,10 +92,15 @@ Page({
   },
 
   goEditProfile() {
+    if (!this.data.isLoggedIn) {
+      wx.navigateTo({ url: '/pages/login/index' });
+      return;
+    }
     wx.navigateTo({ url: '/pages/profile-edit/index' });
   },
 
   goJourneys(e: any) {
+    if (!requireLogin('查看我的旅途需要登录，是否前往登录？')) return;
     const filter = e.currentTarget?.dataset?.filter || '';
     wx.navigateTo({ url: `/pages/journeys/index?filter=${filter}` });
   },
@@ -98,11 +114,13 @@ Page({
   },
 
   goRewardRecords() {
+    if (!requireLogin('查看打赏记录需要登录，是否前往登录？')) return;
     // 不传 lineId 表示查看全部线路的打赏记录
     wx.navigateTo({ url: '/pages/reward-records/index' });
   },
 
   goTravelTraits() {
+    if (!requireLogin('设置旅行偏好需要登录，是否前往登录？')) return;
     wx.navigateTo({ url: '/pages/survey/index?mode=edit' });
   },
 

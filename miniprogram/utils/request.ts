@@ -1,3 +1,5 @@
+import { showLoginPrompt } from './login-prompt';
+
 const API_ORIGIN = 'https://18line-admin.asyncb.com/api'; // TODO: 配置你的API地址
 
 export const TOKEN_KEY = 'token';
@@ -84,13 +86,13 @@ const interceptorResponse = (
 
   if (code === 401 || code === 403) {
     wx.removeStorageSync(TOKEN_KEY);
-    wx.showToast({
-      title: code === 401 ? '登录已过期，请重新登录' : '无权限访问',
-      icon: 'none',
-      duration: 3000,
-    });
-    wx.redirectTo({ url: '/pages/login/index' });
-    throw new Error(msg || '认证失败');
+    // 不强制跳转登录页（微信审核：须由用户自行选择登录），弹窗询问后由用户决定
+    showLoginPrompt(
+      code === 401 ? '登录后才能使用该功能，是否前往登录？' : '暂无权限访问，是否重新登录？',
+    );
+    const error: any = new Error(msg || '认证失败');
+    error.loginPrompted = true;
+    throw error;
   }
 
   if (code !== 200) {
@@ -133,7 +135,7 @@ const request = async <T>(path: string, option?: RequestOption): Promise<T> => {
     } catch (err: any) {
       // 只对 401 重试（token 过期可能需要重新获取），其他错误直接抛出
       if (err.code !== 401 || loginTimes === LOGIN_TIME_LIMIT - 1) {
-        if (!finalOption.silent) {
+        if (!finalOption.silent && !err.loginPrompted) {
           wx.showToast({
             title: err.message || '接口异常',
             icon: 'none',

@@ -10,14 +10,14 @@
       <view class="profile-section">
         <view class="avatar-wrapper" bindtap="goEditProfile">
           <image class="avatar" src="{{oss.ossResize(userInfo.avatarUrl, 120, 120)}}" mode="aspectFill" />
-          <view class="avatar-edit-icon">
+          <view wx:if="{{isLoggedIn}}" class="avatar-edit-icon">
             <image class="edit-icon" src="https://travel18.oss-cn-hangzhou.aliyuncs.com/assets/images/icon-edit.svg" mode="aspectFit" />
           </view>
         </view>
-        <view class="profile-info">
-          <text class="nickname">{{userInfo.nickname}}</text>
+        <view class="profile-info" bindtap="onProfileTap">
+          <text class="nickname">{{isLoggedIn ? userInfo.nickname : '点击登录'}}</text>
           <view class="role-badge">
-            <text class="role-text">{{userInfo.role}}</text>
+            <text class="role-text">{{isLoggedIn ? userInfo.role : '登录后同步行程与收藏'}}</text>
           </view>
         </view>
       </view>

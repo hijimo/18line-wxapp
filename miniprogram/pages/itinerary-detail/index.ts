@@ -30,6 +30,8 @@ import {
 } from '../../services/expert-route';
 import type { ExpertRewardEntryVO } from '../../types/expert-route';
 import { getTemplateDetail } from '../../services/template';
+import { getToken } from '../../utils/request';
+import { requireLogin } from '../../utils/ensure-login';
 import { getLocalSpecialtyList } from '../../services/local-specialty';
 import { getDiningList } from '../../services/dining';
 import { getWeatherForecast } from '../../services/weather';
@@ -756,6 +758,7 @@ Page({
   },
 
   async onAddToMyTrip() {
+    if (!requireLogin('加入我的行程需要登录，是否前往登录？')) return;
     const { templateId } = this.data;
 
     try {
@@ -876,7 +879,8 @@ Page({
   },
 
   async loadWeather(cityName?: string, days?: number) {
-    if (!cityName) return;
+    // 天气接口需登录；未登录浏览模板时不展示天气，避免触发登录提示
+    if (!cityName || !getToken()) return;
     try {
       const res = await getWeatherForecast({
         city: cityName,

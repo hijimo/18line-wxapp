@@ -2,7 +2,20 @@ import { wxLogin } from '@/utils/authorize';
 import { login } from '@/services/auth';
 import { TOKEN_KEY, getToken } from '@/utils/request';
 
+import { showLoginPrompt } from '@/utils/login-prompt';
+
 const PRIVACY_KEY = 'privacyAgreed';
+
+/**
+ * 具体操作（如预订、联系商家）前的登录检查。
+ * 已登录返回 true；未登录弹窗询问，由用户自行选择是否前往登录页，返回 false。
+ * 浏览类页面不要调用，保证用户可先浏览再决定是否登录（微信审核要求）。
+ */
+export function requireLogin(content?: string): boolean {
+  if (getToken()) return true;
+  showLoginPrompt(content);
+  return false;
+}
 
 /**
  * 确保用户已登录。

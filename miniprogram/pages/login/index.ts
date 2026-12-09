@@ -64,7 +64,12 @@ Page({
 
       if (token) {
         wx.setStorageSync(TOKEN_KEY, token);
-        wx.switchTab({ url: '/pages/index/index' });
+        // 从具体操作（如预订）跳来的，登录后回到原页面继续操作；否则回首页
+        if (getCurrentPages().length > 1) {
+          wx.navigateBack();
+        } else {
+          wx.switchTab({ url: '/pages/index/index' });
+        }
       } else {
         wx.showToast({ title: '登录失败，请重试', icon: 'none' });
         this.fetchLoginCode();

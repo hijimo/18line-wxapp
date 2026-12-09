@@ -1,4 +1,5 @@
 import { previewImageList } from '../../utils/image-preview';
+import { requireLogin } from '../../utils/ensure-login';
 
 const PHOTOGRAPHY_INTRO_LOCATION_ICON =
   'data:image/svg+xml,' +
@@ -148,6 +149,8 @@ Component({
       this.triggerEvent('close');
     },
     onContactTap() {
+      // 浏览无需登录，用户发起预订时才要求登录（微信审核要求）
+      if (!requireLogin('联系摄影师预订需要登录，是否前往登录？')) return;
       const viewModel = this.data.viewModel as PhotographyIntroViewModel;
       if (viewModel.contactInfo) {
         wx.makePhoneCall({

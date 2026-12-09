@@ -424,16 +424,19 @@ Component({
     async onAddToItinerary() {
       // 拉取完整行程列表（首页 journeys 仅取前 5，选择器需覆盖全部）
       let list: any[] = [];
-      try {
-        const res = await getItineraryList();
-        list = res.data || [];
-      } catch (err) {
-        console.error('load itineraries for add failed:', err);
-        list = (this.data.journeys || []).map((j) => ({
-          itineraryId: j.id,
-          itineraryName: j.title,
-          days: (j.days || []).length,
-        }));
+      // 未登录不请求行程列表（会 401），直接走下方「还没有行程 → 去创建」分支，由用户选择后再登录
+      if (getToken()) {
+        try {
+          const res = await getItineraryList();
+          list = res.data || [];
+        } catch (err) {
+          console.error('load itineraries for add failed:', err);
+          list = (this.data.journeys || []).map((j) => ({
+            itineraryId: j.id,
+            itineraryName: j.title,
+            days: (j.days || []).length,
+          }));
+        }
       }
       if (list.length === 0) {
         wx.showModal({

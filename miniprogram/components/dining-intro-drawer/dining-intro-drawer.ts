@@ -1,4 +1,5 @@
 import { previewImageList } from '../../utils/image-preview';
+import { requireLogin } from '../../utils/ensure-login';
 
 const DINING_INTRO_LOCATION_ICON =
   'data:image/svg+xml,' +
@@ -222,6 +223,8 @@ Component({
       this.triggerEvent('close');
     },
     onBookTap() {
+      // 浏览无需登录，用户发起预订时才要求登录（微信审核要求）
+      if (!requireLogin('预订餐位需要登录，是否前往登录？')) return;
       const dining = this.data.data as DiningIntroData;
       const latitude = Number(dining.latitude);
       const longitude = Number(dining.longitude);
