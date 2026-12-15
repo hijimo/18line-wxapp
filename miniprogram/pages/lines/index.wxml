@@ -38,7 +38,7 @@
         <view wx:else class="line-card__cover line-card__cover--fallback">
           <text class="line-card__cover-char">{{item.coverFallback}}</text>
         </view>
-        <text wx:if="{{item.rewardEnabled}}" class="line-card__flag">可鼓励</text>
+        <text wx:if="{{rewardSwitchOn && item.rewardEnabled}}" class="line-card__flag">可鼓励</text>
       </view>
 
       <view class="line-card__body">

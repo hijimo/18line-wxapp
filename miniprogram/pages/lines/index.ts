@@ -1,4 +1,5 @@
 import { getLineList } from '../../services/line';
+import { fetchRewardEnabled } from '../../services/reward';
 import type { TravelLineVO, LineListParams } from '../../types/line';
 
 const PAGE_SIZE = 10;
@@ -56,13 +57,22 @@ Page({
     finished: false,
     /** 首次加载完成标记，区分「加载中」与「真的没有数据」 */
     loaded: false,
+    /** 打赏总开关，关闭时不显示卡片上的「可鼓励」标识 */
+    rewardSwitchOn: false,
   },
 
   onLoad() {
+    this.loadRewardSwitch();
     this.fetchLines(true);
   },
 
+  async loadRewardSwitch() {
+    const rewardSwitchOn = await fetchRewardEnabled();
+    if (rewardSwitchOn !== this.data.rewardSwitchOn) this.setData({ rewardSwitchOn });
+  },
+
   onPullDownRefresh() {
+    this.loadRewardSwitch();
     this.fetchLines(true).finally(() => {
       wx.stopPullDownRefresh();
     });

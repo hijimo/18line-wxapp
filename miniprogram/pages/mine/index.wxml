@@ -103,7 +103,7 @@
             </view>
             <view class="func-text-wrap">
               <text class="func-title">精选线路</text>
-              <text class="func-subtitle">浏览线路，鼓励你喜欢的作者</text>
+              <text class="func-subtitle">{{rewardEnabled ? '浏览线路，鼓励你喜欢的作者' : '浏览精选的旅行线路'}}</text>
             </view>
           </view>
           <image class="func-arrow" src="https://travel18.oss-cn-hangzhou.aliyuncs.com/assets/images/icon-chevron-right.svg" mode="aspectFit" />
@@ -123,6 +123,8 @@
           <image class="func-arrow" src="https://travel18.oss-cn-hangzhou.aliyuncs.com/assets/images/icon-chevron-right.svg" mode="aspectFit" />
         </view>
         <view class="func-divider" />
+        <!-- 打赏总开关 reward.enabled 关闭时整块隐藏（连同下方分隔线），不做置灰 -->
+        <block wx:if="{{rewardEnabled}}">
         <view class="func-item" bindtap="goRewardRecords">
           <view class="func-item-left">
             <view class="func-icon-wrap func-icon-wrap--grey">
@@ -136,6 +138,7 @@
           <image class="func-arrow" src="https://travel18.oss-cn-hangzhou.aliyuncs.com/assets/images/icon-chevron-right.svg" mode="aspectFit" />
         </view>
         <view class="func-divider" />
+        </block>
         <view class="func-item" bindtap="goTravelTraits">
           <view class="func-item-left">
             <view class="func-icon-wrap func-icon-wrap--green">

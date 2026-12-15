@@ -1,4 +1,5 @@
 import { getLineDetail } from '../../services/line';
+import { fetchRewardEnabled } from '../../services/reward';
 import { checkVirtualPaymentCapability } from '../../utils/virtual-payment';
 import type { LineAttraction, TravelLineVO } from '../../types/line';
 
@@ -30,10 +31,13 @@ Page({
     loadError: '',
     /**
      * 是否展示打赏入口。
-     * 两个条件同时满足才为 true：线路 rewardEnabled='1' **且** 当前设备支持虚拟支付。
+     * 三个条件同时满足才为 true：打赏总开关 reward.enabled 开启、线路 rewardEnabled='1'、
+     * 当前设备支持虚拟支付。
      * 任一不满足都**完全隐藏**入口，不做置灰处理——置灰会让用户误以为功能故障。
      */
     showRewardEntry: false,
+    /** 「我的打赏记录」链接：只看总开关 */
+    showRewardRecords: false,
     rewardPanelVisible: false,
     authorName: '线路作者',
     lineName: '',
@@ -52,12 +56,15 @@ Page({
   async fetchDetail(lineId: number) {
     this.setData({ loading: true, loadError: '' });
     try {
+      // 总开关与详情并行请求；fetchRewardEnabled 失败按关闭处理、不会 reject，不影响详情展示
+      const switchPromise = fetchRewardEnabled();
       const res = await getLineDetail(lineId);
       const line = res?.data;
       if (!line || !line.lineId) {
         this.setData({ loading: false, loadError: '线路不存在或已下架' });
         return;
       }
+      const switchOn = await switchPromise;
 
       const rawAttractions = line.attractions || [];
       const attractions: AttractionView[] = rawAttractions.map((item, idx) => ({
@@ -78,7 +85,8 @@ Page({
         attractions,
         authorName: line.authorName || '线路作者',
         lineName: name,
-        showRewardEntry: rewardEnabled && capability.supported,
+        showRewardEntry: switchOn && rewardEnabled && capability.supported,
+        showRewardRecords: switchOn,
         loading: false,
       });
     } catch (err: any) {

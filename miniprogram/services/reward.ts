@@ -9,6 +9,29 @@ import type {
 import type { AjaxResult, TableDataInfo } from '../types/common';
 
 /**
+ * 查询打赏总开关（后台「打赏配置」里的 reward.enabled）。匿名可调。
+ */
+export const getRewardSwitch = () =>
+  request<AjaxResult<{ enabled: boolean }>>('/wx/reward/switch', { silent: true });
+
+/**
+ * 打赏总开关是否开启，用于决定打赏相关入口显不显示。
+ *
+ * 请求失败或返回异常时一律按**关闭**处理（与服务端 fail-closed 一致）：
+ * 宁可暂时看不到入口，也不露出一个点进去必然失败的入口。
+ * 这里只控制展示，下单是否允许仍以服务端 POST /wx/reward/order 校验为准。
+ */
+export const fetchRewardEnabled = async (): Promise<boolean> => {
+  try {
+    const res = await getRewardSwitch();
+    return res?.data?.enabled === true;
+  } catch (err) {
+    console.warn('查询打赏总开关失败，按关闭处理:', err);
+    return false;
+  }
+};
+
+/**
  * 查询可用打赏档位。
  *
  * 后端已做双重过滤（allow_platforms + iOS 最低价 1 元），前端不需要再筛。

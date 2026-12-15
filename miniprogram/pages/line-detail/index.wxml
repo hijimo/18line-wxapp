@@ -65,7 +65,7 @@
         </view>
       </view>
 
-      <view class="detail__records" bindtap="onViewMyRewards" hover-class="detail__records--hover">
+      <view wx:if="{{showRewardRecords}}" class="detail__records" bindtap="onViewMyRewards" hover-class="detail__records--hover">
         <text class="detail__records-text">我的打赏记录</text>
         <text class="detail__records-arrow">›</text>
       </view>
